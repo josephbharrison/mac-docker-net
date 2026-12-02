@@ -51,7 +51,10 @@ network:
   # Assign reachable IP address to the virtual machine.
   # NOTE: this is currently macOS only and ignored on Linux.
   # Default: false
-  address: true
+  # Kept off: the reachable address comes from a 192.168.x host network, which
+  # corporate VPNs that claim all of RFC1918 will drop. Containers are reached
+  # through the mac-docker-net OpenVPN tunnel instead (see network.env).
+  address: false
   
   # Custom DNS resolvers for the virtual machine.
   #
@@ -59,9 +62,8 @@ network:
   # dns: [8.8.8.8, 1.1.1.1]
   #
   # Default: []
-  dns:
-    - 8.8.8.8
-    - 192.168.0.254
+  # Empty: follow the host's resolvers, so VPN DNS changes carry through.
+  dns: []
   
   # DNS hostnames to resolve to custom targets using the internal resolver.
   # This setting has no effect if a custom DNS resolver list is supplied above.
@@ -98,9 +100,15 @@ forwardAgent: false
 #
 # Colima default behaviour: buildkit enabled
 # Default: {}
+# Keep in sync with network.env (DOCKER_POOL, DOCKER_BIP): 169.254.128.0/17,
+# off RFC1918 so corporate VPN clients don't swallow container traffic.
 docker:
+  # Docker 28+ drops traffic routed straight to container IPs unless it arrives on
+  # the container's bridge; mac-docker-net routes it in from the OpenVPN tun0.
+  allow-direct-routing: true
+  bip: 169.254.224.1/24
   default-address-pools:
-    - base: 172.16.32.0/20
+    - base: 169.254.192.0/19
       size: 24
   experimental: false
 
@@ -110,7 +118,7 @@ docker:
 # vz is macOS virtualization framework and requires macOS 13
 #
 # Default: qemu
-vmType: qemu
+vmType: vz
 
 # Utilise rosetta for amd64 emulation (requires m1 mac and vmType `vz`)
 # Default: false
@@ -126,7 +134,7 @@ rosetta: true
 # of concurrent reads or writes).
 #
 # Default: virtiofs (for vz), sshfs (for qemu)
-mountType: sshfs
+mountType: virtiofs
 
 # Propagate inotify file events to the VM.
 # NOTE: this is experimental.

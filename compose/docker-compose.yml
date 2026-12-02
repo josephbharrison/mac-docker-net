@@ -1,12 +1,13 @@
-version: '3'
-
 services:
     proxy:
         container_name: proxy.${PROJECT}
-        build: .
+        build:
+            context: .
+            secrets:
+                - extra_ca
         ports:
             - "127.0.0.1:13194:13194"
-        command: TCP-LISTEN:13194,fork TCP:172.16.33.1:1194
+        command: TCP-LISTEN:13194,fork TCP:${DOCKER_NET_GATEWAY}:1194
         restart: always
 
     openvpn:
@@ -22,8 +23,14 @@ services:
         environment:
             dest: docker-for-mac.ovpn
             DEBUG: '1'
+            OVPN_SERVER_SUBNET: ${OVPN_SERVER_SUBNET}
+            OVPN_CLIENT_ROUTES: ${OVPN_CLIENT_ROUTES}
         command: /local/helpers/run.sh
         restart: always
+
+secrets:
+  extra_ca:
+    file: ${EXTRA_CA_CERT}
 
 networks:
   default:

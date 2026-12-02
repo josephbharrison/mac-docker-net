@@ -10,10 +10,15 @@ ADD bin/* /usr/local/bin/
 ADD ./otp/openvpn /etc/pam.d/
 
 # Testing: pamtester
-RUN set -eux; \
-  \
+# extra_ca: optional build secret with a TLS-inspection CA (e.g. Netskope), so apk
+# can reach its HTTPS mirrors. Re-applied after upgrade, which replaces the bundle.
+RUN --mount=type=secret,id=extra_ca \
+  set -eux; \
+  add_ca() { if [ -s /run/secrets/extra_ca ]; then cat /run/secrets/extra_ca >> /etc/ssl/certs/ca-certificates.crt; fi; }; \
+  add_ca; \
   echo "http://dl-cdn.alpinelinux.org/alpine/edge/testing/" >> /etc/apk/repositories; \
   apk --no-cache upgrade; \
+  add_ca; \
   apk add --no-cache --update \
     openvpn \
     dnsmasq \

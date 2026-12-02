@@ -4,5 +4,5 @@ networks:
     ipam:
       driver: default
       config:
-        - subnet: 172.16.33.0/24
-          gateway: 172.16.33.1
+        - subnet: ${DOCKER_NET_SUBNET}
+          gateway: ${DOCKER_NET_GATEWAY}

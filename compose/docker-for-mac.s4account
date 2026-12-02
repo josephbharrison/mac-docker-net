@@ -252,7 +252,7 @@
 			<key>mode</key>
 			<integer>1</integer>
 			<key>networkAddress</key>
-			<string>172.16.32.0/20</string>
+			<string>169.254.192.0/19</string>
 		</dict>
 	</array>
 	<key>searchDomainList</key>
